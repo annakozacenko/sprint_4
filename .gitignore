@@ -1,0 +1,17 @@
+# Виртуальное окружение
+.venv/
+venv/
+
+# Настройки VS Code
+.vscode/
+
+# Данные и датасеты
+data/
+*.csv
+
+*.DS_Store
+
+# Модели
+*.pth
+*.pt
+models/
