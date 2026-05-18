@@ -6,6 +6,8 @@ import timm
 from transformers import AutoModel, AutoTokenizer
 import numpy as np
 from tqdm import tqdm
+import torchmetrics
+from functools import partial
 
 
 def set_seed(seed=42):
@@ -81,6 +83,7 @@ def train_epoch(model, dataloader, criterion, optimizer, device):
         loss = criterion(predictions, targets)
 
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         optimizer.step()
 
         total_loss += loss.item()
@@ -136,7 +139,8 @@ def train(model, train_loader, test_loader, config):
         ],
         weight_decay=config.WEIGHT_DECAY,
     )
-
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+    optimizer, T_max=config.EPOCHS, eta_min=1e-6)
     best_mae = float("inf")
 
     print(f"Обучение на устройстве: {config.DEVICE}")
@@ -152,9 +156,13 @@ def train(model, train_loader, test_loader, config):
             model, train_loader, criterion, optimizer, config.DEVICE
         )
         val_loss, val_mae = validate(model, test_loader, criterion, config.DEVICE)
+        scheduler.step()
+        current_lr = scheduler.get_last_lr()[0]
+        print(f"Learning Rate: {current_lr:.2e}")
 
         print(f"Train Loss: {train_loss:.4f}")
         print(f"Val Loss: {val_loss:.4f}, Val MAE: {val_mae:.4f}")
+        
 
         if val_mae < best_mae:
             best_mae = val_mae

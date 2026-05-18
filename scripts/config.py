@@ -13,8 +13,8 @@ class Config:
     EMBEDDING_DIM = 256
 
     BATCH_SIZE = 4
-    EPOCHS = 15
-    NUM_WORKERS = 0
+    EPOCHS = 25
+    NUM_WORKERS = 2
     WEIGHT_DECAY = 0.005
 
     TEXT_LR = 1e-5
