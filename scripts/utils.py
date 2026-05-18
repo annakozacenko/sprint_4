@@ -17,6 +17,7 @@ def set_seed(seed=42):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
+
 class CaloriePredictionModel(nn.Module):
     def __init__(
         self,
@@ -64,6 +65,7 @@ class CaloriePredictionModel(nn.Module):
         predictions = self.classifier(fused_emb)
 
         return predictions
+
 
 def train_epoch(model, dataloader, criterion, optimizer, device):
     model.train()
@@ -124,10 +126,11 @@ def validate(model, dataloader, criterion, device):
 
     return avg_loss, mae
 
+
 def train(model, train_loader, test_loader, config):
     model = model.to(config.DEVICE)
 
-    criterion = nn.L1Loss()
+    criterion = nn.HuberLoss(delta=50.0)
 
     optimizer = AdamW(
         [
@@ -139,8 +142,9 @@ def train(model, train_loader, test_loader, config):
         ],
         weight_decay=config.WEIGHT_DECAY,
     )
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-    optimizer, T_max=config.EPOCHS, eta_min=1e-6)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=0.5, patience=3, min_lr=1e-6
+    )
     best_mae = float("inf")
 
     print(f"Обучение на устройстве: {config.DEVICE}")
@@ -156,13 +160,12 @@ def train(model, train_loader, test_loader, config):
             model, train_loader, criterion, optimizer, config.DEVICE
         )
         val_loss, val_mae = validate(model, test_loader, criterion, config.DEVICE)
-        scheduler.step()
-        current_lr = scheduler.get_last_lr()[0]
+        scheduler.step(val_mae)
+        current_lr = optimizer.param_groups[0]["lr"]
         print(f"Learning Rate: {current_lr:.2e}")
 
         print(f"Train Loss: {train_loss:.4f}")
         print(f"Val Loss: {val_loss:.4f}, Val MAE: {val_mae:.4f}")
-        
 
         if val_mae < best_mae:
             best_mae = val_mae
