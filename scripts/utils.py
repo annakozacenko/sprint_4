@@ -45,11 +45,11 @@ class CaloriePredictionModel(nn.Module):
             nn.Linear(embedding_dim * 2, embedding_dim),
             nn.LayerNorm(embedding_dim),
             nn.ReLU(),
-            nn.Dropout(0.25),
+            nn.Dropout(0.15),
             nn.Linear(embedding_dim, embedding_dim // 2),
             nn.LayerNorm(embedding_dim // 2),
             nn.ReLU(),
-            nn.Dropout(0.25),
+            nn.Dropout(0.15),
             nn.Linear(embedding_dim // 2, 1),
         )
 
@@ -150,7 +150,7 @@ def train(model, train_loader, test_loader, config):
     print(f"Обучение на устройстве: {config.DEVICE}")
     print(f"Количество эпох: {config.EPOCHS}")
     print(f"Weight Decay: {config.WEIGHT_DECAY}")
-    print(f"Dropout: 0.25")
+    print(f"Dropout: 0.15")
     print("=" * 60)
 
     for epoch in range(config.EPOCHS):

@@ -54,12 +54,12 @@ def get_train_transforms(image_size=224):
     return A.Compose(
         [
             A.Resize(image_size, image_size),
-            A.ShiftScaleRotate(
-                shift_limit=0.05, scale_limit=0.05, rotate_limit=15, p=0.5
+            A.Affine(
+                translate_percent=0.05, scale=(0.95, 1.05), rotate=(-15, 15), p=0.5
             ),
             A.HorizontalFlip(p=0.3),
             A.RandomBrightnessContrast(p=0.3),
-            A.GaussNoise(var_limit=(10.0, 30.0), p=0.2),
+            A.GaussNoise(std_range=(0.03, 0.1), p=0.2),
             A.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
             ToTensorV2(),
         ]
