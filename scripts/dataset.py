@@ -85,7 +85,6 @@ def create_dataloaders(dish_df_processed, config):
     print(f"Test samples: {len(test_df)}")
 
     tokenizer = AutoTokenizer.from_pretrained(config.TEXT_MODEL_NAME)
-    # pin_memory = config.DEVICE == "cuda"
     pin_memory = str(config.DEVICE) == "cuda"
 
     train_dataset = CalorieDataset(

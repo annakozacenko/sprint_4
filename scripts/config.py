@@ -14,7 +14,7 @@ class Config:
 
     BATCH_SIZE = 4
     EPOCHS = 25
-    NUM_WORKERS = 2
+    NUM_WORKERS = 0
     WEIGHT_DECAY = 0.005
 
     TEXT_LR = 1e-5
